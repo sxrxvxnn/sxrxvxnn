@@ -44,7 +44,7 @@ The first two are step-by-step versions of real projects: a **truck-yard routing
 ### Commits
 
 <div align="center">
-<img src="https://raw.githubusercontent.com/sxrxvxnn/sxrxvxnn/output/github-contribution-grid-snake-dark.svg?v=4" alt="My contribution graph, eaten by a snake" width="100%">
+<img src="https://raw.githubusercontent.com/sxrxvxnn/sxrxvxnn/output/github-contribution-grid-snake-dark.svg?v=5" alt="My contribution graph, eaten by a snake" width="100%">
 <img src="profile-3d-contrib/profile-night-view.svg" alt="My last year of contributions as a 3D skyline" width="100%">
 </div>
 
