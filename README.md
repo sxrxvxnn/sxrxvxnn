@@ -1,7 +1,7 @@
 <!-- One animated SVG card, drawn by .github/scripts/refresh.py (the koi are the real swimmers from shravanomanakuttan.in, exported as vectors)
      and redrawn every 6 hours by .github/workflows/commits.yml. -->
 <div align="center">
-<a href="https://shravanomanakuttan.in/?ref=github"><picture><source media="(prefers-color-scheme: light)" srcset="./assets/card-light.svg" /><img src="./assets/card.svg" width="100%" alt="Shravan Omanakuttan, AI/ML engineer in Trivandrum. I build machine learning that works outside a notebook." /></picture></a>
+<a href="https://shravanomanakuttan.in/?ref=github"><img src="./assets/card-light.svg" width="100%" alt="Shravan Omanakuttan, AI/ML engineer in Trivandrum. I build AI/ML systems and ship them." /></a>
 </div>
 
 <p align="center">
