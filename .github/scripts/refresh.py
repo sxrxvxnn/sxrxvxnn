@@ -59,11 +59,9 @@ def contrib():
     q='query{user(login:"sxrxvxnn"){contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}}}'
     r=subprocess.run(['gh','api','graphql','-f','query='+q],capture_output=True,text=True,check=True).stdout
     return json.loads(r)['data']['user']['contributionsCollection']['contributionCalendar']
-import json, os, datetime as dt
-PAPER_C='#efe6cf'; EMPTY='#ddd1b3'; RAMP=['#ffd9c2','#ff9d70','#ff5a1f','#c8321c']
-d=contrib(); weeks=d['weeks']; days=[x for w in weeks for x in w['contributionDays']]
-tot=d['totalContributions']
-# streaks
+import json, os, sys
+W=1000; H=1086; PADX=48
+d=contrib(); weeks=d['weeks']; days=[x for w in weeks for x in w['contributionDays']]; tot=d['totalContributions']
 longest=cur=0
 for x in days:
     cur=cur+1 if x['contributionCount']>0 else 0; longest=max(longest,cur)
@@ -72,83 +70,78 @@ for x in reversed(days):
     if x['contributionCount']>0: cur+=1
     elif x is days[-1]: continue
     else: break
-active=sum(1 for x in days if x['contributionCount']>0); busiest=max(x['contributionCount'] for x in days)
+busiest=max(x['contributionCount'] for x in days)
 mon={}
 for x in days: k=x['date'][:7]; mon[k]=mon.get(k,0)+x['contributionCount']
 mkeys=sorted(mon)[-12:]; MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
-def card_open(W,H,extra=''):
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H+16}" viewBox="0 0 {W} {H+16}"><defs><clipPath id="c"><rect width="{W}" height="{H}" rx="26"/></clipPath>{extra}</defs><rect width="{W}" height="{H}" rx="26" fill="{PAPER_C}"/>'
-T=lambda s: s
-# ---- HERO
-def hero():
-    W,H=1000,430
-    img,_=jpeg(f'{SITE}/fuji.webp',700,66)
-    css=font_css('Instrument Serif','InstrumentSerif-normal-400.ttf','Shravan')+font_css('Instrument Serif','InstrumentSerif-italic-400.ttf','OmanakuttanS','400','italic')+font_css('Instrument Sans','InstrumentSans-normal-400.ttf','I build machine learning that works outside a notebook. shravanomanakuttan.in ↗',400)+font_css('IBM Plex Mono','IBMPlexMono-normal-500.ttf','AI / ML ENGINEER · TRIVANDRUM',500)
-    kp='M-60 330 C 100 290, 200 360, 330 320 S 440 290, 520 330 C 400 372, 200 300, 60 360 S -40 360 -60 330'
-    svg=card_open(W,H,'<filter id="w" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.012" numOctaves="2" seed="4"><animate attributeName="baseFrequency" values="0.006 0.012;0.010 0.018;0.006 0.012" dur="12s" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="12" xChannelSelector="R" yChannelSelector="G"/></filter><clipPath id="p"><rect x="610" y="34" width="356" height="362" rx="18"/></clipPath>')+f'''
+def frag(tag,dur,idp):
+    j=json.load(open(f'{G}/koi/frag_{tag}.json'))
+    return j['def'].replace('@@ID',idp).replace('@@DUR',f'{dur}s'), j['body'].replace('@@ID',idp).replace('@@DUR',f'{dur}s')
+kd,kb=frag('kohaku',1.5,'kk'); ad,ab=frag('asagi',1.2,'ka')
+img,_=jpeg(f'{SITE}/fuji.webp',640,66)
+LEDGER=NAVY2
+allt='Shravan Omanakuttan I build machine learning that works outside a notebook. 0123456789,→/ Every day, in orange contributions days current streak longest streak on the busiest day truck wait in the simulated yard, from a routing agent you can build. frauds stopped, wrongly blocking 2 of 1,501 genuine customers. 125 modules and 2,500+ interview questions. Python runs in the page. 56 min 168 of 171 lessons 1,242'
+css=(font_css('Instrument Serif','InstrumentSerif-normal-400.ttf',allt)+font_css('Instrument Serif','InstrumentSerif-italic-400.ttf',allt+'OmanakuttanS','400','italic')
+ +font_css('Instrument Sans','InstrumentSans-normal-400.ttf',allt+'shravanomanakuttan.in résumé checker linkedin x / ',400)+font_css('Instrument Sans','InstrumentSans-normal-600.ttf','LinkedIn Site X résumé checker ↗ → shravanomanakuttan.in',600)
+ +font_css('IBM Plex Mono','IBMPlexMono-normal-500.ttf','AI / ML ENGINEER · TRIVANDRUM REFRESHED DAILY THE LAST 12 MONTHS ON GITHUB BUILD SHIP LEARN · TORKVIK FRAUDSHIELD THE COURSE'+''.join(MN).upper()+''.join(MN)+'0123456789 ↗',500))
+EMPTY='#1e2868'; RAMP=['#7a4a3a','#ff9d70','#ff5a1f','#ffc21f']
+cs=14; gp=3.6; left=(W-53*(cs+gp)+gp)/2
+cells='';mask=''; y0=516
+for i,w in enumerate(weeks):
+    for j,x in enumerate(w['contributionDays']):
+        c=x['contributionCount']; lv=0 if c==0 else 1 if c<=3 else 2 if c<=9 else 3 if c<=24 else 4
+        col=EMPTY if lv==0 else ['#c9482a','#ff7a45','#ff5a1f','#ffc21f'][lv-1]; px=left+i*(cs+gp); py=y0+j*(cs+gp)
+        cells+=f'<rect x="{px:.1f}" y="{py:.1f}" width="{cs}" height="{cs}" rx="3.5" fill="{col}" opacity="0"><animate attributeName="opacity" from="0" to="1" dur=".5s" begin="{.4+i*.02:.2f}s" fill="freeze"/></rect>'
+        mask+=f'<rect x="{px:.1f}" y="{py:.1f}" width="{cs}" height="{cs}" rx="3.5" fill="#fff"/>'
+mx=max(mon[k] for k in mkeys); bars=''; bw=34; gap=11; base=858
+for i,k in enumerate(mkeys):
+    v=mon[k]; h=max(10,v/mx*70); x=PADX+i*(bw+gap); hot=v==mx; col=ORANGE if hot else CREAM
+    bars+=f'<rect x="{x}" y="{base-h:.0f}" width="{bw}" height="{h:.0f}" rx="6" fill="{col}" opacity="{1 if hot else .88}" style="transform-box:fill-box;transform-origin:50% 100%"><animateTransform attributeName="transform" type="scale" values="1 0;1 0;1 1;1 1;1 0" keyTimes="0;{i*.02:.2f};{i*.02+.1:.2f};.9;1" dur="9s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.2 .8 .2 1;0 0 1 1;.6 0 1 1"/></rect><text x="{x+bw/2}" y="{base+22}" text-anchor="middle" font-family="{MONO}" font-weight="500" font-size="11" fill="{CREAM}" opacity=".6">{MN[int(k[5:])-1]}</text>'
+    if hot: bars+=f'<text x="{x+bw/2}" y="{base-h-8:.0f}" text-anchor="middle" font-family="{MONO}" font-weight="500" font-size="12" fill="{GOLD}">{v:,}</text>'
+rx=680
+def stat(y,big,small,sub): return f'<text x="{rx}" y="{y}" font-family="{SERIF}" font-size="56" fill="{CREAM}">{big}<tspan font-size="36" opacity=".45"> {small}</tspan></text><text x="{rx}" y="{y+24}" font-family="{SANS}" font-size="15" fill="{CREAM}" opacity=".6">{sub}</text>'
+def col(x,k,label,big,l1,l2,delay):
+    return f'''<g><rect x="{x}" y="962" width="34" height="3" rx="1.5" fill="{GOLD}"/><text x="{x+46}" y="968" font-family="{MONO}" font-weight="500" font-size="12" letter-spacing="2" fill="{GOLD}">{label}</text>
+<text x="{x}" y="1020" font-family="{SERIF}" font-size="52" fill="{CREAM}" letter-spacing="-1">{big}</text>
+<text x="{x}" y="1048" font-family="{SANS}" font-size="14.5" fill="{CREAM}" opacity=".65">{l1}</text><text x="{x}" y="1068" font-family="{SANS}" font-size="14.5" fill="{CREAM}" opacity=".65">{l2}</text>
+<g transform="translate({x+232} 950) rotate(-5)"><rect width="34" height="34" rx="5" fill="{VERM}"/><text x="17" y="26" text-anchor="middle" font-family="{SERIF}" font-style="italic" font-size="24" fill="{CREAM}">{k}</text></g></g>'''
+kp='M-140 436 C 200 470, 420 420, 640 350 S 1000 250, 1180 300'
+ap='M1160 600 C 900 540, 640 650, 380 590 S 60 540, -120 610'
+svg=f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W+16}" height="{H+22}" viewBox="0 0 {W+16} {H+22}" role="img" aria-label="Shravan Omanakuttan, AI/ML engineer in Trivandrum. I build machine learning that works outside a notebook. {tot:,} contributions in the last year. Torkvik cut truck wait from 56 to 19 minutes; FraudShield stopped 168 of 171 frauds; the course has 1,242 lessons.">
 <style>{css}.u{{opacity:0;animation:u 1s cubic-bezier(.2,.7,.2,1) forwards}}@keyframes u{{from{{opacity:0;transform:translateY(22px)}}to{{opacity:1;transform:none}}}}</style>
-<g clip-path="url(#c)"><g class="u" style="animation-delay:.1s"><rect x="48" y="52" width="9" height="9" rx="2" fill="{ORANGE}"/><text x="68" y="61" font-family="{MONO}" font-weight="500" font-size="13" letter-spacing="2.2" fill="{INK}" opacity=".7">AI / ML ENGINEER · TRIVANDRUM</text></g>
-<text class="u" style="animation-delay:.25s" x="44" y="178" font-family="{SERIF}" font-size="124" fill="{INK}" letter-spacing="-2.5">Shravan</text>
-<text class="u" style="animation-delay:.45s" x="44" y="288" font-family="{SERIF}" font-style="italic" font-size="100" fill="{INK}" letter-spacing="-2">Omanakuttan</text>
-<text class="u" style="animation-delay:.8s" x="50" y="364" font-family="{SANS}" font-size="20" fill="{INK}" opacity=".85">I build machine learning that works outside a notebook.</text>
-<text class="u" style="animation-delay:1s" x="50" y="398" font-family="{MONO}" font-weight="500" font-size="14" fill="{INK}">shravanomanakuttan.in <tspan fill="{ORANGE}">↗</tspan></text>
-<g clip-path="url(#p)"><g filter="url(#w)"><image href="data:image/jpeg;base64,{img}" x="590" y="14" width="400" height="402" preserveAspectRatio="xMidYMid slice"><animateTransform attributeName="transform" type="translate" values="0 0;-14 6;0 0" dur="14s" repeatCount="indefinite"/></image></g>
-{snow(1000,430,26,seed=2)}<g transform="translate(610 34)"><g><animateMotion path="{kp}" dur="24s" repeatCount="indefinite" rotate="auto"/>{koi(1.0)}</g></g></g>
-<rect x="610" y="34" width="356" height="362" rx="18" fill="none" stroke="{INK}" stroke-opacity=".18" stroke-width="1.5"/>
-<g transform="translate(906 64) rotate(6)"><rect width="46" height="46" rx="7" fill="{VERM}"/><text x="23" y="35" text-anchor="middle" font-family="{SERIF}" font-style="italic" font-size="32" fill="{CREAM}">S</text></g></g></svg>'''
-    write('hero.svg',svg)
-# ---- HEATMAP
-def heat():
-    W,H=1000,262; cs=14; gp=3.6; left=(W-53*(cs+gp)+gp)/2
-    css=font_css('Instrument Serif','InstrumentSerif-normal-400.ttf','Every day, ')+font_css('Instrument Serif','InstrumentSerif-italic-400.ttf','in orange','400','italic')+font_css('IBM Plex Mono','IBMPlexMono-normal-500.ttf','REFRESHED DAILY lessmore',500)
-    cells='';mask=''
-    for i,w in enumerate(weeks):
-        for j,x in enumerate(w['contributionDays']):
-            c=x['contributionCount']; lv=0 if c==0 else 1 if c<=3 else 2 if c<=9 else 3 if c<=24 else 4
-            col=EMPTY if lv==0 else RAMP[lv-1]; px=left+i*(cs+gp); py=92+j*(cs+gp)
-            cells+=f'<rect x="{px:.1f}" y="{py:.1f}" width="{cs}" height="{cs}" rx="3.5" fill="{col}" opacity="0"><animate attributeName="opacity" from="0" to="1" dur=".5s" begin="{.3+i*.02:.2f}s" fill="freeze"/></rect>'
-            mask+=f'<rect x="{px:.1f}" y="{py:.1f}" width="{cs}" height="{cs}" rx="3.5" fill="#fff"/>'
-    svg=card_open(W,H,f'<mask id="m">{mask}</mask><linearGradient id="g"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>')+f'''<style>{css}</style><g clip-path="url(#c)">
-<text x="44" y="68" font-family="{SERIF}" font-size="46" fill="{INK}">Every day, <tspan font-style="italic" fill="{ORANGE}">in orange</tspan></text>
-<text x="{W-44}" y="62" text-anchor="end" font-family="{MONO}" font-weight="500" font-size="12" letter-spacing="2" fill="{INK}" opacity=".55">REFRESHED DAILY</text>
-{cells}<g mask="url(#m)"><rect x="-160" y="80" width="150" height="140" fill="url(#g)" transform="skewX(-16)"><animate attributeName="x" values="-160;1100;1100" keyTimes="0;.45;1" dur="7s" begin="2.2s" repeatCount="indefinite"/></rect></g></g></svg>'''
-    write('heatmap.svg',svg)
-# ---- STATS
-def stats():
-    W,H=1000,360
-    allt=f'{tot:,} contributions 0123456789/ days current streak, and the longest days with a commit on the busiest day'+''.join(MN)
-    css=font_css('Instrument Serif','InstrumentSerif-normal-400.ttf',f'{tot:,}{streakt}0123456789/ ')+font_css('Instrument Serif','InstrumentSerif-italic-400.ttf','contributions days','400','italic')+font_css('Instrument Sans','InstrumentSans-normal-400.ttf','current streak the longest days with a commit on the busiest day',400)+font_css('IBM Plex Mono','IBMPlexMono-normal-500.ttf','THE LAST 12 MONTHS ON GITHUB'+''.join(MN).upper()+''.join(MN)+'0123456789',500)
-    mx=max(mon[k] for k in mkeys); bars='';bw=34; gap=11; x0=44; base=300
-    for i,k in enumerate(mkeys):
-        v=mon[k]; h=max(10,v/mx*140); x=x0+i*(bw+gap); hot=v==mx; col=ORANGE if hot else INK
-        bars+=f'<rect x="{x}" y="{base-h:.0f}" width="{bw}" height="{h:.0f}" rx="6" fill="{col}" style="transform-box:fill-box;transform-origin:50% 100%"><animateTransform attributeName="transform" type="scale" values="1 0;1 0;1 1;1 1;1 0" keyTimes="0;{i*.02:.2f};{i*.02+.1:.2f};.9;1" dur="9s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.2 .8 .2 1;0 0 1 1;.6 0 1 1"/></rect><text x="{x+bw/2}" y="{base+22}" text-anchor="middle" font-family="{MONO}" font-weight="500" font-size="11" fill="{INK}" opacity=".6">{MN[int(k[5:])-1]}</text>'
-        if hot: bars+=f'<text x="{x+bw/2}" y="{base-h-8:.0f}" text-anchor="middle" font-family="{MONO}" font-weight="500" font-size="12" fill="{ORANGE}">{v:,}</text>'
-    rx=700
-    def stat(y,big,small,sub):
-        return f'<text x="{rx}" y="{y}" font-family="{SERIF}" font-size="58" fill="{INK}">{big}<tspan font-size="38" opacity=".4"> {small}</tspan></text><text x="{rx}" y="{y+26}" font-family="{SANS}" font-size="15" fill="{INK}" opacity=".6">{sub}</text>'
-    svg=card_open(W,H)+f'''<style>{css}</style><g clip-path="url(#c)">
-<text x="44" y="56" font-family="{MONO}" font-weight="500" font-size="12" letter-spacing="2" fill="{INK}" opacity=".55">THE LAST 12 MONTHS ON GITHUB</text>
-<text x="44" y="128" font-family="{SERIF}" font-size="78" fill="{INK}" letter-spacing="-1">{tot:,} <tspan font-style="italic">contributions</tspan></text>
+<defs><clipPath id="card"><rect width="{W}" height="{H}" rx="28"/></clipPath><clipPath id="pr"><rect x="606" y="64" width="346" height="320" rx="18"/></clipPath>
+<filter id="w" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.012" numOctaves="2" seed="4"><animate attributeName="baseFrequency" values="0.006 0.012;0.010 0.018;0.006 0.012" dur="12s" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="12" xChannelSelector="R" yChannelSelector="G"/></filter>
+<mask id="hm">{mask}</mask><linearGradient id="sh"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121a52"/><stop offset="1" stop-color="{NAVY}"/></linearGradient>{kd}{ad}</defs>
+<rect x="12" y="12" width="{W}" height="{H}" rx="28" fill="#04061a" opacity=".65"/>
+<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="27" fill="url(#bg)" stroke="{CREAM}" stroke-opacity=".92" stroke-width="2"/>
+<g clip-path="url(#card)">
+<g class="u" style="animation-delay:.1s"><rect x="{PADX}" y="66" width="34" height="3" rx="1.5" fill="{GOLD}"/><text x="{PADX+46}" y="72" font-family="{MONO}" font-weight="500" font-size="13" letter-spacing="2.2" fill="{GOLD}">AI / ML ENGINEER · TRIVANDRUM</text></g>
+<text class="u" style="animation-delay:.25s" x="{PADX-4}" y="198" font-family="{SERIF}" font-size="124" fill="{CREAM}" letter-spacing="-2.5">Shravan</text>
+<text class="u" style="animation-delay:.45s" x="{PADX-4}" y="308" font-family="{SERIF}" font-style="italic" font-size="100" fill="{GOLD}" letter-spacing="-2">Omanakuttan</text>
+<text class="u" style="animation-delay:.8s" x="{PADX}" y="364" font-family="{SANS}" font-size="20" fill="{CREAM}" opacity=".88">I build machine learning that works outside a notebook.</text>
+<g class="u" style="animation-delay:1s"><rect x="{PADX}" y="392" width="226" height="40" rx="20" fill="{ORANGE}" stroke="{CREAM}" stroke-width="1.6"/><text x="{PADX+113}" y="418" text-anchor="middle" font-family="{SANS}" font-weight="600" font-size="16" fill="{INK}">shravanomanakuttan.in ↗</text></g>
+<g clip-path="url(#pr)"><g filter="url(#w)"><image href="data:image/jpeg;base64,{img}" x="586" y="44" width="386" height="360" preserveAspectRatio="xMidYMid slice"><animateTransform attributeName="transform" type="translate" values="0 0;-14 6;0 0" dur="14s" repeatCount="indefinite"/></image></g>{snow(1000,420,24,seed=2)}</g>
+<rect x="606" y="64" width="346" height="320" rx="18" fill="none" stroke="{CREAM}" stroke-opacity=".5" stroke-width="1.5"/>
+<g transform="translate(900 52) rotate(6)"><rect width="46" height="46" rx="7" fill="{VERM}" stroke="{CREAM}" stroke-width="1.5"/><text x="23" y="35" text-anchor="middle" font-family="{SERIF}" font-style="italic" font-size="32" fill="{CREAM}">S</text></g>
+<line x1="{PADX}" x2="{W-PADX}" y1="452" y2="452" stroke="{CREAM}" stroke-opacity=".14"/>
+<text x="{PADX}" y="498" font-family="{SERIF}" font-size="40" fill="{CREAM}">Every day, <tspan font-style="italic" fill="{ORANGE}">in orange</tspan></text>
+<text x="{W-PADX}" y="488" text-anchor="end" font-family="{MONO}" font-weight="500" font-size="12" letter-spacing="2" fill="{CREAM}" opacity=".5">REFRESHED DAILY</text>
+{cells.replace('y="470"','y="470"')}
+<g mask="url(#hm)"><rect x="-160" y="{y0-10}" width="150" height="140" fill="url(#sh)" transform="skewX(-16)"><animate attributeName="x" values="-160;1100;1100" keyTimes="0;.45;1" dur="7s" begin="2.2s" repeatCount="indefinite"/></rect></g>
+<line x1="{PADX}" x2="{W-PADX}" y1="664" y2="664" stroke="{CREAM}" stroke-opacity=".14"/>
+<text x="{PADX}" y="700" font-family="{MONO}" font-weight="500" font-size="12" letter-spacing="2" fill="{CREAM}" opacity=".5">THE LAST 12 MONTHS ON GITHUB</text>
+<text x="{PADX-2}" y="768" font-family="{SERIF}" font-size="68" fill="{CREAM}" letter-spacing="-1">{tot:,} <tspan font-style="italic" fill="{GOLD}">contributions</tspan></text>
 {bars}
-<line x1="{rx-30}" y1="150" x2="{rx-30}" y2="330" stroke="{INK}" stroke-opacity=".12"/>
-{stat(176,f"{cur}","days","current streak")}{stat(250,f"{longest}","days","longest streak")}{stat(324,f"{busiest}","","on the busiest day")}
+<line x1="{rx-30}" y1="716" x2="{rx-30}" y2="850" stroke="{CREAM}" stroke-opacity=".14"/>
+{stat(764,f"{cur}","days","current streak") if False else ''}
+<text x="{rx}" y="660" font-family="{SERIF}" font-size="1" fill="none"></text>
+<g transform="translate(0 -62)">{stat(764,f"{cur}","days","current streak")}{stat(836,f"{longest}","days","longest streak")}{stat(908,f"{busiest}","","on the busiest day")}</g>
+<line x1="{PADX}" x2="{W-PADX}" y1="914" y2="914" stroke="{CREAM}" stroke-opacity=".14"/>
+{col(PADX,'B','BUILD · TORKVIK','56 → 19 min','truck wait in the simulated yard,','from a routing agent you can build.',0)}
+{col(PADX+300,'S','SHIP · FRAUDSHIELD','168 of 171','frauds stopped, wrongly blocking','2 of 1,501 genuine customers.',1)}
+{col(PADX+600,'L','LEARN · THE COURSE','1,242 lessons','125 modules and 2,500+ interview','questions. Python runs in the page.',2)}
+<g><animateMotion path="{kp}" dur="30s" repeatCount="indefinite" rotate="auto"/><g transform="translate(46 0) scale(1.35)">{kb}</g></g>
+<g><animateMotion path="{ap}" dur="26s" begin="-9s" repeatCount="indefinite" rotate="auto"/><g transform="translate(34 0) scale(1.2)">{ab}</g></g>
 </g></svg>'''
-    write('stats.svg',svg)
-streakt=f'{cur}{longest}{busiest}'
-# ---- 3 cards
-def tri(name,art,kanji,label,big,sub,delay):
-    W,H=334,330
-    img,_=jpeg(art,420,66)
-    css=font_css('Instrument Serif','InstrumentSerif-normal-400.ttf',big+'→/0123456789')+font_css('Instrument Serif','InstrumentSerif-italic-400.ttf',kanji,'400','italic')+font_css('Instrument Sans','InstrumentSans-normal-400.ttf',' '.join(sub),400)+font_css('IBM Plex Mono','IBMPlexMono-normal-500.ttf',label,500)
-    lines=''.join(f'<text x="26" y="{258+i*22}" font-family="{SANS}" font-size="15" fill="{INK}" opacity=".7">{esc(l)}</text>' for i,l in enumerate(sub))
-    svg=card_open(W,H,'<clipPath id="a"><rect x="14" y="14" width="306" height="128" rx="16"/></clipPath>').replace(f'width="{W}" height="{H+16}" viewBox="0 0 {W} {H+16}"',f'width="{W+12}" height="{H+16}" viewBox="-6 0 {W+12} {H+16}"')+f'''<style>{css}</style><g clip-path="url(#c)">
-<g clip-path="url(#a)"><image href="data:image/jpeg;base64,{img}" x="14" y="14" width="306" height="128" preserveAspectRatio="xMidYMid slice"><animateTransform attributeName="transform" type="translate" values="0 0;-10 -4;0 0" dur="12s" begin="{delay}s" repeatCount="indefinite"/></image></g>
-<g transform="translate(262 28) rotate(-5)"><rect width="40" height="40" rx="6" fill="{VERM}"/><text x="20" y="31" text-anchor="middle" font-family="{SERIF}" font-style="italic" font-size="28" fill="{CREAM}">{kanji}</text></g>
-<text x="26" y="176" font-family="{MONO}" font-weight="500" font-size="12" letter-spacing="2" fill="{INK}" opacity=".55">{label}</text>
-<text x="24" y="232" font-family="{SERIF}" font-size="56" fill="{INK}" letter-spacing="-1">{big}</text>{lines}
-<rect x="26" y="306" width="0" height="3" rx="1.5" fill="{ORANGE}"><animate attributeName="width" values="0;282;282;0" keyTimes="0;.3;.8;1" dur="6s" begin="{delay}s" repeatCount="indefinite"/></rect></g></svg>'''
-    write(name,svg)
-hero(); heat(); stats()
-tri('tri-build.svg',f'{SITE}/truck_c.jpg','B','BUILD · TORKVIK','56 → 19 min',['truck wait in the simulated yard,','from a routing agent you can build.'],0)
-tri('tri-shield.svg',f'{SITE}/fraud_c.jpg','S','SHIP · FRAUDSHIELD','168 of 171',['frauds stopped, wrongly blocking','2 of 1,501 genuine customers.'],1.5)
-tri('tri-learn.svg',f'{SITE}/bridge.webp','L','LEARN · THE COURSE','1,242 lessons',['125 modules and 2,500+ interview','questions. Python runs in the page.'],3)
+open(f'{OUT}/card.svg','w').write(svg); print('card.svg',round(len(svg)/1024),'KB')
