@@ -5,7 +5,7 @@ src = open(os.path.join(D, "card_template.py")).read()
 def make(light):
     s = src
     hdr = "TXT=%s; ACC=%s; OUTNAME=%s\n" % (("INK", "'#d4440f'", "'card-light.svg'") if light else ("CREAM", "GOLD", "'card.svg'"))
-    s = s.replace("W=1000; H=1086", hdr + "W=1000; H=1086")
+    s = s.replace("W=1000; H=1142", hdr + "W=1000; H=1142")
     s = s.replace('font-size="32" fill="{CREAM}">S</text>', 'font-size="32" fill="#f3ecd8">S</text>').replace('font-size="24" fill="{CREAM}">{k}</text>', 'font-size="24" fill="#f3ecd8">{k}</text>')
     s = s.replace('<rect width="46" height="46" rx="7" fill="{VERM}" stroke="{CREAM}"', '<rect width="46" height="46" rx="7" fill="{VERM}" stroke="#f3ecd8"')
     s = s.replace("else CREAM", "else TXT").replace("{CREAM}", "{TXT}").replace("{GOLD}", "{ACC}")
