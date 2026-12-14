@@ -22,8 +22,8 @@ jobs:
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
-            dist/github-contribution-grid-snake.svg
-            dist/github-contribution-grid-snake-dark.svg?color_snake=fabd2f&color_dot_0=1d2021&color_dot_1=3c3836&color_dot_2=504945&color_dot_3=7c6f64&color_dot_4=b57614&color_dot_5=d79921&color_dot_6=fabd2f&color_bg=1d2021
+            dist/github-contribution-grid-snake.svg?color_snake=c8321c&color_dot_0=e9dfc6&color_dot_1=b9c0e6&color_dot_2=7e8bd0&color_dot_3=3a4a9f&color_dot_4=1b2672&color_bg=f3e9d2
+            dist/github-contribution-grid-snake-dark.svg?color_snake=c8321c&color_dot_0=151c52&color_dot_1=3a4a9f&color_dot_2=8d7a47&color_dot_3=cf9f40&color_dot_4=e2b04a&color_bg=0e1330
 
       - uses: crazy-max/ghaction-github-pages@v3.1.0
         with:
